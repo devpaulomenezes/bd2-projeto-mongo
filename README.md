@@ -119,6 +119,17 @@ src/main/java/br/edu/ifpb/es/bd2
 
 ---
 
+## 📚 Wiki do projeto (LLM Wiki)
+
+O diretório [`wiki/`](wiki/index.md) reúne os conceitos de modelagem e operação no MongoDB tratados nos laboratórios: documentos e subdocumentos, desnormalização, snapshot do pedido, índices, operações atômicas, compensação no checkout, agregação e mais. Cada página aponta para o código que aplica o conceito.
+
+* **Padrão:** LLM Wiki. O código e o README são as fontes brutas; um LLM lê essas fontes e mantém as páginas. As regras de manutenção (ingerir, consultar e revisar) estão em [`wiki/AGENTS.md`](wiki/AGENTS.md).
+* **Formato:** OKF 0.3 (Open Knowledge Format). Cada página é Markdown com frontmatter YAML (`type`, `title`, `description`, `sources`...), com índices por pasta e um [`log.md`](wiki/log.md) datado.
+* **Comece por:** [`wiki/index.md`](wiki/index.md).
+* **Validação:** `WikiOkfTest` roda com `mvn test` e confere frontmatter, notas de rodapé, índices, log e links, inclusive os que apontam para o código. Se um arquivo citado for renomeado, o teste falha.
+
+---
+
 ## 👨‍💻👨‍💻👨‍💻👨‍💻 Autores
 
 Desenvolvido por **Paulo Moura, Arthur Santos, Lucas Barbosa e Valdenio Pantaleão**  
