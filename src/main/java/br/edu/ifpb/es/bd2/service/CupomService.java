@@ -1,12 +1,12 @@
 package br.edu.ifpb.es.bd2.service;
 
 import br.edu.ifpb.es.bd2.dto.*;
+import br.edu.ifpb.es.bd2.exception.CupomDuplicadoException;
+import br.edu.ifpb.es.bd2.exception.RecursoNaoEncontradoException;
 import br.edu.ifpb.es.bd2.model.Cupom;
 import br.edu.ifpb.es.bd2.model.StatusCupom;
 import br.edu.ifpb.es.bd2.repository.CupomRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -23,7 +23,7 @@ public class CupomService {
     public CupomResponse criar(CupomRequest req) {
         String codigo = req.codigo().trim().toUpperCase();
         if (repository.existsByCodigo(codigo)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe um cupom com esse código");
+            throw new CupomDuplicadoException(codigo);
         }
         Cupom cupom = new Cupom();
         preencher(cupom, req, codigo);
@@ -42,7 +42,7 @@ public class CupomService {
         Cupom cupom = obterPorId(id);
         String codigo = req.codigo().trim().toUpperCase();
         if (!cupom.getCodigo().equals(codigo) && repository.existsByCodigo(codigo)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe um cupom com esse código");
+            throw new CupomDuplicadoException(codigo);
         }
         preencher(cupom, req, codigo);
         return CupomResponse.from(repository.save(cupom));
@@ -53,6 +53,9 @@ public class CupomService {
     }
 
     public CupomValidacaoResponse validar(String codigo) {
+        if (codigo == null || codigo.isBlank()) {
+            return new CupomValidacaoResponse(false, "Código do cupom não informado", null);
+        }
         Cupom cupom = repository.findByCodigo(codigo.trim().toUpperCase()).orElse(null);
 
         if (cupom == null) {
@@ -61,7 +64,7 @@ public class CupomService {
         if (cupom.getStatus() != StatusCupom.ATIVO) {
             return new CupomValidacaoResponse(false, "Cupom não está ativo", null);
         }
-        if (cupom.getDataExpiracao().isBefore(LocalDateTime.now())) {
+        if (cupom.getDataExpiracao() == null || cupom.getDataExpiracao().isBefore(LocalDateTime.now())) {
             cupom.setStatus(StatusCupom.EXPIRADO);
             repository.save(cupom);
             return new CupomValidacaoResponse(false, "Cupom expirado", null);
@@ -70,8 +73,7 @@ public class CupomService {
     }
 
     private Cupom obterPorId(String id) {
-        return repository.findById(id).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.NOT_FOUND, "Cupom não encontrado"));
+        return repository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException("Cupom", id));
     }
 
     private void preencher(Cupom cupom, CupomRequest req, String codigo) {
