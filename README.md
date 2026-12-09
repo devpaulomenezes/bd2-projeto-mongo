@@ -100,7 +100,7 @@ A API estará disponível e pronta para receber requisições em: `http://localh
 
 ### 4. Carga Inicial de Dados (Seed)
 Para testes, você pode popular o banco de dados invocando o endpoint administrativo:
-`POST /api/seed/reset` — limpa as coleções atuais e popula o MongoDB com dados iniciais de categorias, usuários e produtos para testes da equipe; retorna 200 OK com mensagem de sucesso e 503 em caso de falha de comunicação com o banco.
+`POST /api/seed/reset` — limpa as 7 coleções (usuários, categorias, produtos, carrinhos, cupons, pedidos e avaliações) e popula o MongoDB com dados iniciais de categorias, usuários, produtos e cupons (`BEMVINDO10` e `FRETE15` ativos, `BLACKFRIDAY30` inativo e `VERAO2025` expirado) para testes da equipe; retorna 200 OK com mensagem de sucesso e 503 em caso de falha de comunicação com o banco.
 
 ---
 

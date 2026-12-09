@@ -1,16 +1,23 @@
 package br.edu.ifpb.es.bd2.service;
 
 import br.edu.ifpb.es.bd2.model.Categoria;
+import br.edu.ifpb.es.bd2.model.Cupom;
 import br.edu.ifpb.es.bd2.model.EnderecoEmbedded;
 import br.edu.ifpb.es.bd2.model.Produto;
 import br.edu.ifpb.es.bd2.model.Role;
+import br.edu.ifpb.es.bd2.model.StatusCupom;
 import br.edu.ifpb.es.bd2.model.Usuario;
+import br.edu.ifpb.es.bd2.repository.AvaliacaoRepository;
+import br.edu.ifpb.es.bd2.repository.CarrinhoRepository;
 import br.edu.ifpb.es.bd2.repository.CategoriaRepository;
+import br.edu.ifpb.es.bd2.repository.CupomRepository;
+import br.edu.ifpb.es.bd2.repository.PedidoRepository;
 import br.edu.ifpb.es.bd2.repository.ProdutoRepository;
 import br.edu.ifpb.es.bd2.repository.UsuarioRepository;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,32 +27,36 @@ public class SeedService {
     private final UsuarioRepository usuarioRepository;
     private final CategoriaRepository categoriaRepository;
     private final ProdutoRepository produtoRepository;
-    
-    // ATENCAO: os repositories abaixo ainda nao existem no projeto. Conforme novas
-    // colecoes forem implementadas (carrinhos, cupons, pedidos, avaliacoes),
-    // descomentar a injecao correspondente, o deleteAll() em limparTudo() e a populacao
-    // correspondente em popularBanco(). Este SeedService deve ser ajustado a cada
-    // progressao do projeto.
-    // private final CarrinhoRepository carrinhoRepository;
-    // private final CupomRepository cupomRepository;
-    // private final PedidoRepository pedidoRepository;
-    // private final AvaliacaoRepository avaliacaoRepository;
+    private final CarrinhoRepository carrinhoRepository;
+    private final CupomRepository cupomRepository;
+    private final PedidoRepository pedidoRepository;
+    private final AvaliacaoRepository avaliacaoRepository;
 
     public SeedService(UsuarioRepository usuarioRepository, CategoriaRepository categoriaRepository,
-                       ProdutoRepository produtoRepository) {
+                       ProdutoRepository produtoRepository, CarrinhoRepository carrinhoRepository,
+                       CupomRepository cupomRepository, PedidoRepository pedidoRepository,
+                       AvaliacaoRepository avaliacaoRepository) {
         this.usuarioRepository = usuarioRepository;
         this.categoriaRepository = categoriaRepository;
         this.produtoRepository = produtoRepository;
+        this.carrinhoRepository = carrinhoRepository;
+        this.cupomRepository = cupomRepository;
+        this.pedidoRepository = pedidoRepository;
+        this.avaliacaoRepository = avaliacaoRepository;
     }
 
+    /**
+     * Limpa as 7 coleções do marketplace. Pedidos, carrinhos e avaliações dependem de usuários e
+     * produtos, por isso são removidos primeiro.
+     */
     public void limparTudo() {
+        avaliacaoRepository.deleteAll();
+        pedidoRepository.deleteAll();
+        carrinhoRepository.deleteAll();
+        cupomRepository.deleteAll();
+        produtoRepository.deleteAll();
         usuarioRepository.deleteAll();
         categoriaRepository.deleteAll();
-        produtoRepository.deleteAll();
-        // carrinhoRepository.deleteAll();
-        // cupomRepository.deleteAll();
-        // pedidoRepository.deleteAll();
-        // avaliacaoRepository.deleteAll();
     }
 
     public void popularBanco() {
@@ -90,7 +101,23 @@ public class SeedService {
         produtos.add(criarProduto("Bola de Futebol", "Bola oficial tamanho 5", "129.90", 50, categorias.get(5), maria));
         produtoRepository.saveAll(produtos);
 
-        // População futura de carrinhos, cupons, pedidos e avaliações...
+        // População de Cupons (carrinhos, pedidos e avaliações nascem do uso da API)
+        LocalDateTime agora = LocalDateTime.now();
+        List<Cupom> cupons = new ArrayList<>();
+        cupons.add(criarCupom("BEMVINDO10", "10.00", agora.plusMonths(6), StatusCupom.ATIVO));
+        cupons.add(criarCupom("FRETE15", "15.00", agora.plusMonths(1), StatusCupom.ATIVO));
+        cupons.add(criarCupom("BLACKFRIDAY30", "30.00", agora.plusMonths(3), StatusCupom.INATIVO));
+        cupons.add(criarCupom("VERAO2025", "20.00", agora.minusMonths(1), StatusCupom.EXPIRADO));
+        cupomRepository.saveAll(cupons);
+    }
+
+    private Cupom criarCupom(String codigo, String percentual, LocalDateTime expiracao, StatusCupom status) {
+        Cupom cupom = new Cupom();
+        cupom.setCodigo(codigo);
+        cupom.setPercentualDesconto(new BigDecimal(percentual));
+        cupom.setDataExpiracao(expiracao);
+        cupom.setStatus(status);
+        return cupom;
     }
 
     private Produto criarProduto(String nome, String descricao, String preco, int estoque, Categoria categoria, Usuario vendedor) {

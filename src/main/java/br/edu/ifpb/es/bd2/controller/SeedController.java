@@ -25,7 +25,7 @@ public class SeedController {
             seedService.popularBanco();
             
             MensagemResponseDTO response = new MensagemResponseDTO(
-                    "Base resetada com sucesso: dados iniciais de categorias, usuários e produtos criados. O seed será estendido às demais coleções futuramente."
+                    "Base resetada com sucesso: as 7 coleções foram limpas e os dados iniciais de categorias, usuários, produtos e cupons foram criados."
             );
             
             return ResponseEntity.ok(response);
